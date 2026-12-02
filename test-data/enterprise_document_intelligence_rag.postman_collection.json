@@ -1,0 +1,273 @@
+{
+  "info": {
+    "_postman_id": "7f8a6f2e-2d54-4a5e-9d1a-8c1f5e7b2a10",
+    "name": "Enterprise Document Intelligence & RAG APIs",
+    "description": "Postman collection for Document management and RAG Chat APIs. Set the collection variable baseUrl to your Spring Boot server (default: http://localhost:8080).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "documentId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Document APIs",
+      "item": [
+        {
+          "name": "Upload Document",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/document",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "document"
+              ]
+            },
+            "description": "Uploads and processes a document. Choose a local file for the form-data field named 'file'. Expected response: 202 Accepted with DocumentData."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Documents",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/document",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "document"
+              ]
+            },
+            "description": "Returns all documents. Expected response: 200 OK."
+          },
+          "response": []
+        },
+        {
+          "name": "Download Original Document",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/document/{{documentId}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "document",
+                "{{documentId}}",
+                "download"
+              ]
+            },
+            "description": "Downloads the original document stream. Set documentId to an existing document ID. Use 'Send and Download' in Postman to save the response as a file."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Document",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/document/{{documentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "document",
+                "{{documentId}}"
+              ]
+            },
+            "description": "Deletes the document and its associated vectors. Expected response: 202 Accepted with an empty body."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Chat & Retrieval APIs",
+      "item": [
+        {
+          "name": "Chat - GET (Query Parameter)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/chat/chat?query=What%20is%20the%20document%20about%3F",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chat",
+                "chat"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "What is the document about?"
+                }
+              ]
+            },
+            "description": "Sends a question as a query parameter. Expected response: ChatResponse JSON."
+          },
+          "response": []
+        },
+        {
+          "name": "Chat - POST (RAG Query)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"What is the document about?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/chat/query",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chat",
+                "query"
+              ]
+            },
+            "description": "Asks a question using the ChatRequest DTO. 'question' is required and must not be blank. Expected response: 200 OK with ChatResponse JSON."
+          },
+          "response": []
+        },
+        {
+          "name": "Chat - POST (Streaming SSE)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "text/event-stream"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Summarize the key points in the uploaded documents.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/chat/stream",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chat",
+                "stream"
+              ]
+            },
+            "description": "Streams answer tokens using Server-Sent Events (SSE). The request body uses ChatRequest. Postman versions vary in how streaming responses are displayed; inspect the response as an event stream."
+          },
+          "response": []
+        },
+        {
+          "name": "Semantic Similarity Search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"payment processing and transaction workflow\",\n  \"topK\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/chat/search/similarity",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chat",
+                "search",
+                "similarity"
+              ]
+            },
+            "description": "Performs semantic similarity search over stored document vectors. 'query' is required; 'topK' is optional and controls the number of results."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

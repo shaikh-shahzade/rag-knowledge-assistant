@@ -5,7 +5,6 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
-
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -16,9 +15,11 @@ import com.org.assistance_app.repository.DocumentRepository;
 import com.org.assistance_app.service.DocumentService;
 
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @AllArgsConstructor
 @Service
+@Slf4j 
 public class DocumentServiceImpl implements DocumentService {
 
     private final DocumentPersistenceService documentPersistenceService;
@@ -57,7 +58,7 @@ public class DocumentServiceImpl implements DocumentService {
         try {
             documentPersistenceService.upload(uploadedDocument.getId(), storageType, storageKey, file.getBytes(), extension);
         } catch (IOException ex) {
-
+            log.error(ex.toString());
         }
 
         // Move

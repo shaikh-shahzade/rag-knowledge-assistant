@@ -10,7 +10,10 @@ spring:
         num-predict: 1000
       embedding:
         model: nomic-embed-text
-
+    vectorstore:
+      pgvector:
+        dimensions: 768
+        initialize-schema: true
   servlet:
       multipart:
         max-file-size: 20MB
@@ -20,4 +23,7 @@ app:
   storage:
     local:
       path: ./uploads/documents
+
+
+  
 

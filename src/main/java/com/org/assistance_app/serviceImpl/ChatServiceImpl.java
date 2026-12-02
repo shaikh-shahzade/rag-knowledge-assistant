@@ -3,10 +3,12 @@ package com.org.assistance_app.serviceImpl;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
@@ -56,13 +58,11 @@ public class ChatServiceImpl implements ChatService {
 
         // Retrieval happens before LLM streaming starts
         List<Document> documents = retrieveDocuments(
-                question, DEFAULT_TOP_K
-        );
+                question, DEFAULT_TOP_K);
 
         if (documents.isEmpty()) {
             return Flux.just(
-                    "No relevant information found in the uploaded documents."
-            );
+                    "No relevant information found in the uploaded documents.");
         }
 
         List<SourceReference> sources = new ArrayList<>();
@@ -78,8 +78,7 @@ public class ChatServiceImpl implements ChatService {
                         log.error("Error while streaming chat response", ex);
                         return new DocumentException(
                                 "Unable to generate streaming response",
-                                HttpStatus.SERVICE_UNAVAILABLE
-                        );
+                                HttpStatus.SERVICE_UNAVAILABLE);
                     });
 
         } catch (Exception ex) {
@@ -87,27 +86,24 @@ public class ChatServiceImpl implements ChatService {
 
             return Flux.error(new DocumentException(
                     "Unable to generate streaming response",
-                    HttpStatus.SERVICE_UNAVAILABLE
-            ));
+                    HttpStatus.SERVICE_UNAVAILABLE));
         }
     }
 
     @Override
     public SearchResultDto searchSimilar(SearchRequestDto request) {
-       
-                int topK = request.topK() == null
+
+        int topK = request.topK() == null
                 ? DEFAULT_TOP_K
                 : Math.min(Math.max(request.topK(), 1), MAX_TOP_K);
 
         List<Document> documents = retrieveDocuments(
-                request.query(), topK
-        );
+                request.query(), topK);
 
         List<SearchResultItem> results = documents.stream()
                 .map(document -> new SearchResultItem(
                         document.getText(),
-                        buildSourceReference(document.getMetadata())
-                ))
+                        buildSourceReference(document.getMetadata())))
                 .toList();
 
         return new SearchResultDto(request.query(), results);
@@ -118,15 +114,13 @@ public class ChatServiceImpl implements ChatService {
 
         // 1. Retrieve relevant chunks
         List<Document> documents = retrieveDocuments(
-                question, DEFAULT_TOP_K
-        );
+                question, DEFAULT_TOP_K);
 
         if (documents.isEmpty()) {
             return new ChatResponse(
                     question,
                     "No relevant information found in the uploaded documents.",
-                    List.of()
-            );
+                    List.of());
         }
 
         // 2. Build context and source references
@@ -156,8 +150,7 @@ public class ChatServiceImpl implements ChatService {
 
             throw new DocumentException(
                     "Unable to retrieve relevant documents",
-                    HttpStatus.SERVICE_UNAVAILABLE
-            );
+                    HttpStatus.SERVICE_UNAVAILABLE);
         }
     }
 
@@ -180,8 +173,7 @@ public class ChatServiceImpl implements ChatService {
                     .append("\n\n");
 
             sources.add(
-                    buildSourceReference(document.getMetadata())
-            );
+                    buildSourceReference(document.getMetadata()));
         }
 
         return context.toString();
@@ -194,16 +186,18 @@ public class ChatServiceImpl implements ChatService {
                 getLong(metadata, "documentId"),
                 getString(metadata, "filename"),
                 getInteger(metadata, "pageNumber"),
-                getInteger(metadata, "chunkIndex")
-        );
+                getInteger(metadata, "chunkIndex"));
     }
 
-    // prompt LLM 
+    // prompt LLM
     private String generateAnswer(String question, String context) {
 
         try {
             String answer = chatClient.prompt()
                     .system(buildSystemPrompt())
+                    .advisors(advisor -> advisor.param(
+                            ChatMemory.CONVERSATION_ID,
+                            UUID.randomUUID()))
                     .user(buildUserPrompt(question, context))
                     .call()
                     .content();
@@ -211,8 +205,7 @@ public class ChatServiceImpl implements ChatService {
             if (answer == null || answer.isBlank()) {
                 throw new DocumentException(
                         "LLM returned an empty response",
-                        HttpStatus.SERVICE_UNAVAILABLE
-                );
+                        HttpStatus.SERVICE_UNAVAILABLE);
             }
 
             return answer;
@@ -225,8 +218,7 @@ public class ChatServiceImpl implements ChatService {
 
             throw new DocumentException(
                     "Unable to generate answer",
-                    HttpStatus.SERVICE_UNAVAILABLE
-            );
+                    HttpStatus.SERVICE_UNAVAILABLE);
         }
     }
 

@@ -13,7 +13,10 @@ import com.org.assistance_app.entity.DocumentStatus;
 import com.org.assistance_app.repository.DocumentRepository;
 import com.org.assistance_app.service.DocumentExtractionService;
 
+import lombok.extern.slf4j.Slf4j;
+
 @Service
+@Slf4j 
 public class DocumentProcessingServiceImpl {
 
     private final DocumentExtractionService extractionService;
@@ -112,7 +115,7 @@ public class DocumentProcessingServiceImpl {
             );
 
             documentRepository.save(uploadedDocument);
-
+            log.error(exception.toString());
             throw new RuntimeException(
                     "Document ingestion failed for: " + filename,
                     exception
