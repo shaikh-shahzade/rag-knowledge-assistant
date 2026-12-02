@@ -24,6 +24,6 @@ app:
     local:
       path: ./uploads/documents
 
-
-  
+storage:
+  type: local
 

@@ -3,6 +3,8 @@ package com.org.assistance_app.controller;
 import java.io.InputStream;
 import java.util.List;
 
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -23,57 +25,45 @@ import com.org.assistance_app.service.DocumentService;
 @CrossOrigin("*")
 public class DocumentController {
 
-    private DocumentService documentService;
+	private DocumentService documentService;
 
-    public DocumentController(DocumentService documentService) {
-        this.documentService = documentService;
-    }
+	public DocumentController(DocumentService documentService) {
+		this.documentService = documentService;
+	}
 
-     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<DocumentData> uploadDocument(
-            @RequestParam("file") MultipartFile file) {
+	@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public ResponseEntity<DocumentData> uploadDocument(@RequestParam("file") MultipartFile file) {
 
-        DocumentData response = documentService.processDocument(file);
+		DocumentData response = documentService.processDocument(file);
 
-        return ResponseEntity.accepted().body(response);
-    }
+		return ResponseEntity.accepted().body(response);
+	}
 
-    /**
-     * Get all documents.
-     */
-    @GetMapping
-    public ResponseEntity<List<DocumentData>> getAllDocuments() {
+	@GetMapping
+	public ResponseEntity<List<DocumentData>> getAllDocuments() {
 
-        List<DocumentData> documents =
-                documentService.getAllDocuments();
+		List<DocumentData> documents = documentService.getAllDocuments();
 
-        return ResponseEntity.ok(documents);
-    }
+		return ResponseEntity.ok(documents);
+	}
 
-    /**
-     * Download original document.
-     */
-    @GetMapping("/{documentId}/download")
-    public ResponseEntity<InputStream> downloadDocument(
-            @PathVariable Long documentId) {
+	@GetMapping("/{documentId}/download")
+	public ResponseEntity<InputStreamResource> downloadDocument(@PathVariable Long documentId) {
 
-        InputStream document =
-                documentService.generateDownloadURL(documentId);
+		InputStream document = documentService.generateDownloadURL(documentId);
 
-        return ResponseEntity.ok()
-                .body(document);
-    }
+		return ResponseEntity.ok()
+				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"document-" + documentId + "\"")
+				.contentType(MediaType.APPLICATION_OCTET_STREAM).body(new InputStreamResource(document));
+	}
 
-    /**
-     * Delete document and associated vectors.
-     */
-    @DeleteMapping("/{documentId}")
-    public ResponseEntity<Void> deleteDocument(
-            @PathVariable Long documentId) {
+	// Delete document and associated vectors and metadata
+	@DeleteMapping("/{documentId}")
+	public ResponseEntity<Void> deleteDocument(@PathVariable Long documentId) {
 
-        documentService.deleteDocument(documentId);
+		documentService.deleteDocument(documentId);
 
-        return ResponseEntity.accepted().build();
-    }
+		return ResponseEntity.accepted().build();
+	}
 
 }

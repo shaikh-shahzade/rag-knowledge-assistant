@@ -43,8 +43,6 @@ public class DocumentData {
     @Column(name = "file_size", nullable = false)
     private Long fileSize;
 
-    @Column(length = 64)
-    private String checksum;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)

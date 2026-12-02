@@ -27,9 +27,9 @@ public class DocumentPersistenceService {
     private final DocumentStorageFactory storageFactory;
     private final DocumentRepository documentRepository;
 
-    /**
-     * Upload document asynchronously.
-     */
+   
+    
+    // Upload document asynchronously.
     @Async("documentUploadExecutor")
     public CompletableFuture<Void> upload(
             Long documentId,
@@ -53,9 +53,8 @@ public class DocumentPersistenceService {
             );
 
             document.setStatus(DocumentStatus.UPLOADED);
-            //document.setFailureReason(null);
-
-            documentRepository.save(document);
+ 
+            documentRepository.updateStatusById(documentId , DocumentStatus.UPLOADED);
 
             log.info("Document uploaded successfully. ID: {}", documentId);
 
@@ -63,25 +62,17 @@ public class DocumentPersistenceService {
 
         } catch (Exception ex) {
 
-            document.setStatus(DocumentStatus.UPLOAD_FAILED);
-            //document.setFailureReason("Document upload failed");
-
-            documentRepository.save(document);
-
             log.error("Document upload failed. ID: {}", documentId, ex);
 
             return CompletableFuture.failedFuture(ex);
         }
     }
 
-    /**
-     * Download document.
-     */
     public InputStream download(Long documentId) {
 
         DocumentData document = getDocument(documentId);
 
-        if (document.getStatus() != DocumentStatus.UPLOADED) {
+        if (!(document.getStatus() == DocumentStatus.UPLOADED || document.getStatus() == DocumentStatus.COMPLETED)) {
             throw new DocumentException(
                     "Document is not available for download",
                     HttpStatus.CONFLICT
@@ -89,13 +80,15 @@ public class DocumentPersistenceService {
         }
 
         try {
+        	
             DocumentStorageService storage
                     = storageFactory.getStorage(document.getStorageType());
 
             return storage.load(document.getStorageKey());
 
         } catch (Exception ex) {
-            log.error("Document download failed. ID: {}", documentId, ex);
+            
+        	log.error("Document download failed. ID: {}", documentId, ex);
 
             throw new DocumentException(
                     "Failed to download document",
@@ -105,9 +98,6 @@ public class DocumentPersistenceService {
         }
     }
 
-    /**
-     * Delete document asynchronously.
-     */
     @Async("documentUploadExecutor")
     public CompletableFuture<Void> delete(Long documentId) {
 
@@ -132,9 +122,7 @@ public class DocumentPersistenceService {
         }
     }
 
-    /**
-     * Check whether document exists in storage.
-     */
+
     public boolean exists(Long documentId) {
 
         DocumentData document = getDocument(documentId);
@@ -145,9 +133,7 @@ public class DocumentPersistenceService {
         return storage.exists(document.getStorageKey());
     }
 
-    /**
-     * Retrieve document metadata.
-     */
+
     private DocumentData getDocument(Long documentId) {
 
         return documentRepository.findById(documentId)
@@ -157,11 +143,5 @@ public class DocumentPersistenceService {
                 ));
     }
 
-    /**
-     * Retrieve document metadata.
-     */
-    public List<DocumentData> getAllDocuments() {
 
-        return documentRepository.findAll();
-    }
 }
