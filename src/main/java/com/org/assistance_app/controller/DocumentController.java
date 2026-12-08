@@ -50,11 +50,8 @@ public class DocumentController {
 	@GetMapping("/{documentId}/download")
 	public ResponseEntity<InputStreamResource> downloadDocument(@PathVariable Long documentId) {
 
-		InputStream document = documentService.generateDownloadURL(documentId);
-
-		return ResponseEntity.ok()
-				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"document-" + documentId + "\"")
-				.contentType(MediaType.APPLICATION_OCTET_STREAM).body(new InputStreamResource(document));
+		ResponseEntity<InputStreamResource> document = documentService.generateDownloadURL(documentId);
+		return document; 
 	}
 
 	// Delete document and associated vectors and metadata

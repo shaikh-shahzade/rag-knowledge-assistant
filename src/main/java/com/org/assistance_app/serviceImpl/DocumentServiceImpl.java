@@ -7,7 +7,9 @@ import java.util.Locale;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -90,7 +92,7 @@ public class DocumentServiceImpl implements DocumentService {
     }
 
     @Override
-    public InputStream generateDownloadURL(Long documentId) {
+    public ResponseEntity<InputStreamResource> generateDownloadURL(Long documentId) {
         return documentPersistenceService.download(documentId);
     }
 

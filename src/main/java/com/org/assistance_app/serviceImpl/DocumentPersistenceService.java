@@ -5,7 +5,11 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -68,7 +72,7 @@ public class DocumentPersistenceService {
         }
     }
 
-    public InputStream download(Long documentId) {
+    public ResponseEntity<InputStreamResource> download(Long documentId) {
 
         DocumentData document = getDocument(documentId);
 
@@ -83,8 +87,18 @@ public class DocumentPersistenceService {
         	
             DocumentStorageService storage
                     = storageFactory.getStorage(document.getStorageType());
+            
+            InputStream docStream = storage.load(document.getStorageKey());
+            int uuidIndex = document.getFilename().lastIndexOf("_");
 
-            return storage.load(document.getStorageKey());
+            String downloadedFileName = uuidIndex != -1
+                    ? document.getFilename().substring(0, uuidIndex)
+                    : document.getFilename();
+            
+            return ResponseEntity.ok()
+			.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + downloadedFileName + "\"")
+			.contentType(MediaType.APPLICATION_OCTET_STREAM).body(new InputStreamResource(docStream));
+            
 
         } catch (Exception ex) {
             

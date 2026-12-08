@@ -115,7 +115,7 @@ public class DocumentProcessingServiceImpl {
 	{
 		Filter.Expression filter =
                 new FilterExpressionBuilder()
-                        .eq("documentId", docId)
+                        .eq("documentId", docId.toString())
                         .build();
 
         vectorStore.delete(filter);
