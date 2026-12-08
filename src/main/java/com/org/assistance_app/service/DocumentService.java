@@ -13,6 +13,8 @@ import com.org.assistance_app.entity.DocumentData;
 public interface DocumentService {
 
     DocumentData processDocument(MultipartFile file);
+    
+    List<DocumentData> processMultipleDocument(List<MultipartFile> file);
 
     List<DocumentData> getAllDocuments();
 

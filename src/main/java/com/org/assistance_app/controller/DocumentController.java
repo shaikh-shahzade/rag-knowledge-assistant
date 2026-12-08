@@ -38,6 +38,14 @@ public class DocumentController {
 
 		return ResponseEntity.accepted().body(response);
 	}
+	
+	@PostMapping(value = "files" ,  consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public ResponseEntity<List<DocumentData>> processMultipleDocument( @RequestParam("files") List<MultipartFile> files) {
+
+		List<DocumentData> response = documentService.processMultipleDocument(files);
+
+		return ResponseEntity.accepted().body(response);
+	}
 
 	@GetMapping
 	public ResponseEntity<List<DocumentData>> getAllDocuments() {

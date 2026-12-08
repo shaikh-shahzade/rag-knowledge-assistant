@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.InputStreamResource;
@@ -118,5 +119,11 @@ public class DocumentServiceImpl implements DocumentService {
 
         return filename.substring(filename.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
     }
+
+	@Override
+	public List<DocumentData> processMultipleDocument(List<MultipartFile> file) {
+
+		return file.stream().map(this::processDocument).collect(Collectors.toList());
+	}
 
 }

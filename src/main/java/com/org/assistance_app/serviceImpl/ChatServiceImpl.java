@@ -71,6 +71,9 @@ public class ChatServiceImpl implements ChatService {
         try {
             return chatClient.prompt()
                     .system(buildSystemPrompt())
+                    .advisors(advisor -> advisor.param(
+                            ChatMemory.CONVERSATION_ID,
+                            UUID.randomUUID()))
                     .user(buildUserPrompt(question, context))
                     .stream()
                     .content()
