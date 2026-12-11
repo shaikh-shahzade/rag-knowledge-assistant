@@ -11,7 +11,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
+import lombok.Data;
 
+@Data 
 public class User {
     
     @Id
@@ -30,5 +32,7 @@ public class User {
     @Column(unique = true,nullable = false)
     private  String email;
 
+    @OneToMany(mappedBy = "user",cascade = CascadeType.ALL,orphanRemoval = true)
+    private Set<DocumentData> documentMetadataSet=new LinkedHashSet<>();
 
 }
