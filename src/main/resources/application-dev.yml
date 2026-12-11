@@ -27,3 +27,6 @@ app:
 storage:
   type: local
 
+jwt:
+  secret: ${DEV_SECRET_KEY:Q7mK9vL2xR8pN4wT6yH1aB5cD0eF3gJ8sU2iO6zPqXk=}
+  expiration: ${DEV_SECRET_KEY_EXPIRATION:86400000}

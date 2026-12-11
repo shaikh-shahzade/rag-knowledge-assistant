@@ -21,11 +21,11 @@ import com.org.assistance_app.entity.Role;
 import lombok.RequiredArgsConstructor;
 
 @Configuration
-@RequiredArgsConstructor 
-@EnableMethodSecurity 
+@RequiredArgsConstructor
+@EnableMethodSecurity
 public class SecurityConfig {
 
-    private JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
     @Bean
     public SecurityFilterChain securityFilterChain(
@@ -45,10 +45,10 @@ public class SecurityConfig {
                                 .requestMatchers("/api/admin/**").hasRole(Role.ADMIN.toString())
                                 .requestMatchers("/api/**").hasRole(Role.USER.toString())
                                 .anyRequest().authenticated())
-                .addFilterAfter(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(
                         exception -> exception.authenticationEntryPoint((request, response, authException) -> {
-                            System.out.println("Unauthorized");
+                            System.out.println(authException.toString());
                             response.sendError(HttpStatus.UNAUTHORIZED.value(), "Unauthorized");
                         }));
 
