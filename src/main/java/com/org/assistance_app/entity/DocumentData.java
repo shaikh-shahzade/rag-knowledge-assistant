@@ -6,9 +6,12 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
@@ -24,7 +27,7 @@ import lombok.Setter;
 @Setter
 @Builder
 @AllArgsConstructor
-@NoArgsConstructor   
+@NoArgsConstructor
 public class DocumentData {
 
     @Id
@@ -42,7 +45,6 @@ public class DocumentData {
 
     @Column(name = "file_size", nullable = false)
     private Long fileSize;
-
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
@@ -80,4 +82,11 @@ public class DocumentData {
     @Column(name = "storage_type", length = 100)
     private String storageType;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Department department;
+
+    @OneToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "uploaded_by")
+    private User uploadedBy;
 }

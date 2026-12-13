@@ -7,6 +7,8 @@ import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,7 +19,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.org.assistance_app.entity.Department;
 import com.org.assistance_app.entity.DocumentData;
+import com.org.assistance_app.entity.User;
 import com.org.assistance_app.service.DocumentService;
 
 @RestController
@@ -31,18 +35,22 @@ public class DocumentController {
 		this.documentService = documentService;
 	}
 
-	@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-	public ResponseEntity<DocumentData> uploadDocument(@RequestParam("file") MultipartFile file) {
+	@PreAuthorize("hasRole('ADMIN')")
+	@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE , value = "/{department}")
+	public ResponseEntity<DocumentData> uploadDocument(@RequestParam("file") MultipartFile file , Authentication authentication , @PathVariable(name = "department") Department department) {
 
-		DocumentData response = documentService.processDocument(file);
+		User user =  (User) authentication.getPrincipal();
+		DocumentData response = documentService.processDocument(file , user , department);
 
 		return ResponseEntity.accepted().body(response);
 	}
 	
-	@PostMapping(value = "files" ,  consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-	public ResponseEntity<List<DocumentData>> processMultipleDocument( @RequestParam("files") List<MultipartFile> files) {
+	@PreAuthorize("hasRole('ADMIN')")
+	@PostMapping(value = "/{department}/files" ,  consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public ResponseEntity<List<DocumentData>> processMultipleDocument( @RequestParam("files") List<MultipartFile> files, Authentication authentication , @PathVariable(name = "department") Department department) {
 
-		List<DocumentData> response = documentService.processMultipleDocument(files);
+		User user =  (User) authentication.getPrincipal();
+		List<DocumentData> response = documentService.processMultipleDocument(files , user , department );
 
 		return ResponseEntity.accepted().body(response);
 	}
@@ -64,6 +72,7 @@ public class DocumentController {
 
 	// Delete document and associated vectors and metadata
 	@DeleteMapping("/{documentId}")
+	@PreAuthorize("hasRole('ADMIN')")
 	public ResponseEntity<Void> deleteDocument(@PathVariable Long documentId) {
 
 		documentService.deleteDocument(documentId);

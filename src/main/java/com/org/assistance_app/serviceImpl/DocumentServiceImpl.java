@@ -15,8 +15,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.org.assistance_app.document.DocumentProcessingServiceImpl;
+import com.org.assistance_app.entity.Department;
 import com.org.assistance_app.entity.DocumentData;
 import com.org.assistance_app.entity.DocumentStatus;
+import com.org.assistance_app.entity.User;
 import com.org.assistance_app.exception.DocumentException;
 import com.org.assistance_app.repository.DocumentRepository;
 import com.org.assistance_app.service.DocumentService;
@@ -48,7 +50,7 @@ public class DocumentServiceImpl implements DocumentService {
     }
 
     @Override
-    public DocumentData processDocument(MultipartFile file) {
+    public DocumentData processDocument(MultipartFile file, User user, Department department) {
 
         // 1. Validate File
         validateFile(file);
@@ -61,7 +63,9 @@ public class DocumentServiceImpl implements DocumentService {
         // Step 2: Create document entry in DB
         DocumentData uploadedDocument = DocumentData.builder().filename(generatedFileName).fileType(extension)
                 .contentType(file.getContentType()).fileSize(file.getSize()).status(DocumentStatus.PROCESSING)
-                .extractedDocuments(0).totalChunks(0).storageKey(generatedFileName).storageType(storageType).build();
+                .extractedDocuments(0).totalChunks(0).storageKey(generatedFileName).storageType(storageType)
+                .uploadedBy(user). department(department)
+                .build();
 
         uploadedDocument = documentRepository.save(uploadedDocument);
 
@@ -120,10 +124,10 @@ public class DocumentServiceImpl implements DocumentService {
         return filename.substring(filename.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
     }
 
-	@Override
-	public List<DocumentData> processMultipleDocument(List<MultipartFile> file) {
+    @Override
+    public List<DocumentData> processMultipleDocument(List<MultipartFile> file, User user , Department department) {
 
-		return file.stream().map(this::processDocument).collect(Collectors.toList());
-	}
+        return file.stream().map(f -> this.processDocument(f, user, department)).collect(Collectors.toList());
+    }
 
 }
