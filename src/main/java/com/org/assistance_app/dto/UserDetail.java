@@ -11,8 +11,12 @@ import org.springframework.security.core.userdetails.UserDetails;
 import com.org.assistance_app.entity.User;
 
 import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.Setter;
 
 @AllArgsConstructor 
+@Getter
+@Setter
 public class UserDetail implements UserDetails{
 
     private final User user;

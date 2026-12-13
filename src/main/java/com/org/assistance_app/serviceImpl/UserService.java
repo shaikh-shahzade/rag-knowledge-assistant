@@ -31,8 +31,9 @@ public class UserService {
         user.setUsername(registerUserRequest.username());
         user.setEmail(registerUserRequest.email());
         user.setPassword(passwordEncoder.encode(registerUserRequest.password()));
-        user.setRole(Role.USER);
+        user.setRole(registerUserRequest.role());
+        user.setAssignedDepartments(registerUserRequest.department());
         User savedUser = userRepository.save(user);
-        return new UserDto(savedUser.getId(), savedUser.getUsername(), savedUser.getEmail(), savedUser.getRole(),null);
+        return new UserDto(savedUser.getId(), savedUser.getUsername(), savedUser.getEmail(), savedUser.getRole(),null, savedUser.getAssignedDepartments());
     }
 }

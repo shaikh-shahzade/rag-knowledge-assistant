@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -34,21 +35,37 @@ public class AuthenticationController {
 
     private final JwtService jwtService;
 
-    @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(
-            @RequestBody UserDto loginRequest) {
-        Authentication authentication = new UsernamePasswordAuthenticationToken(
-                loginRequest.username(),
-                loginRequest.password());
-        Authentication authenticated = authenticationManager.authenticate(authentication);
-        User user = userRepository.findByUsername(loginRequest.username())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+@PostMapping("/login")
+public ResponseEntity<LoginResponse> login(
+        @RequestBody UserDto loginRequest) {
 
-        String token = jwtService.generateToken(new UserDetail(user));
-        var response = new LoginResponse(token,
-                new UserDto(user.getId(), user.getUsername(), user.getEmail(), user.getRole() , null));
-        return ResponseEntity.ok(response);
-    }
+    Authentication authentication =
+            new UsernamePasswordAuthenticationToken(
+                    loginRequest.username(),
+                    loginRequest.password()
+            );
+
+    Authentication authenticated =
+            authenticationManager.authenticate(authentication);
+    UserDetail userDetail = (UserDetail) authenticated.getPrincipal();
+
+    User user = userDetail.getUser();
+
+    String token = jwtService.generateToken(userDetail);
+
+    UserDto userDto = new UserDto(
+            user.getId(),
+            user.getUsername(),
+            user.getEmail(),
+            user.getRole(),
+            null,
+            user.getAssignedDepartments()
+    );
+
+    LoginResponse response = new LoginResponse(token, userDto);
+
+    return ResponseEntity.ok(response);
+}
 
     @PostMapping("/register")
     public ResponseEntity<UserDto> register(

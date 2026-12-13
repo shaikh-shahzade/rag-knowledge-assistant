@@ -85,20 +85,31 @@ public class DocumentServiceImpl implements DocumentService {
     }
 
     @Override
-    public List<DocumentData> getAllDocuments() {
-        List<DocumentData> documents = documentRepository.findByStatus(DocumentStatus.COMPLETED);
+    public List<DocumentData> getAllDocuments(User user) {
+        List<DocumentData> documents = documentRepository.findByStatusAndAndDepartmentIn(DocumentStatus.COMPLETED, user.getAssignedDepartments());
         return documents;
     }
 
     @Override
-    public void deleteDocument(Long documentId) {
+    public void deleteDocument(Long documentId, User user) {
+
+        validateDepartmentAccess(documentId, user);
+
         documentPersistenceService.delete(documentId);
         documentProcessingService.deleteDocumentChunks(documentId);
     }
 
+    
     @Override
-    public ResponseEntity<InputStreamResource> generateDownloadURL(Long documentId) {
+    public ResponseEntity<InputStreamResource> generateDownloadURL(Long documentId, User user) {
+        
+        validateDepartmentAccess(documentId, user);
         return documentPersistenceService.download(documentId);
+    }
+
+    private void validateDepartmentAccess(Long documentId, User user) {
+        if(!user.getAssignedDepartments().contains(documentRepository.findById(documentId).get().getDepartment()))
+            throw new DocumentException("Document outside your Department", HttpStatus.FORBIDDEN);
     }
 
     private void validateFile(MultipartFile file) {

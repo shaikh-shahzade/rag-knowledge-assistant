@@ -18,11 +18,11 @@ public interface DocumentService {
     
     List<DocumentData> processMultipleDocument(List<MultipartFile> file , User user, Department department);
 
-    List<DocumentData> getAllDocuments();
+    List<DocumentData> getAllDocuments(User user);
 
-    void deleteDocument(Long documentId);
+    void deleteDocument(Long documentId, User user);
 
-    ResponseEntity<InputStreamResource> generateDownloadURL(Long documentId);
+    ResponseEntity<InputStreamResource> generateDownloadURL(Long documentId, User user);
     
 
 }

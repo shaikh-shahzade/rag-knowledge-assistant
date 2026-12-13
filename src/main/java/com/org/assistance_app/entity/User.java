@@ -52,9 +52,9 @@ public class User {
     // private Set<DocumentData> documentMetadataSet=new LinkedHashSet<>();
     // instead check if user has been assigned that department or not. Knowlegebases are department wise
 
-    @ElementCollection(targetClass = Department.class, fetch = FetchType.LAZY)
+    @ElementCollection(targetClass = Department.class, fetch = FetchType.EAGER)
     @CollectionTable(name = "user_departments", joinColumns = @JoinColumn(name = "user_id"))
     @Enumerated(EnumType.STRING)
     @Column(name = "department", nullable = false)
-    private Set<Department> departments = new HashSet<>();
+    private Set<Department> assignedDepartments = new HashSet<>();
 }

@@ -56,26 +56,32 @@ public class DocumentController {
 	}
 
 	@GetMapping
-	public ResponseEntity<List<DocumentData>> getAllDocuments() {
+	public ResponseEntity<List<DocumentData>> getAllDocuments(Authentication authentication) {
 
-		List<DocumentData> documents = documentService.getAllDocuments();
+		User user =  (User) authentication.getPrincipal();
+
+		List<DocumentData> documents = documentService.getAllDocuments(user);
 
 		return ResponseEntity.ok(documents);
 	}
 
 	@GetMapping("/{documentId}/download")
-	public ResponseEntity<InputStreamResource> downloadDocument(@PathVariable Long documentId) {
+	public ResponseEntity<InputStreamResource> downloadDocument(@PathVariable Long documentId, Authentication authentication) {
 
-		ResponseEntity<InputStreamResource> document = documentService.generateDownloadURL(documentId);
+		User user =  (User) authentication.getPrincipal();
+
+		ResponseEntity<InputStreamResource> document = documentService.generateDownloadURL(documentId , user);
 		return document; 
 	}
 
 	// Delete document and associated vectors and metadata
 	@DeleteMapping("/{documentId}")
 	@PreAuthorize("hasRole('ADMIN')")
-	public ResponseEntity<Void> deleteDocument(@PathVariable Long documentId) {
+	public ResponseEntity<Void> deleteDocument(@PathVariable Long documentId, Authentication authentication) {
 
-		documentService.deleteDocument(documentId);
+		User user =  (User) authentication.getPrincipal();
+
+		documentService.deleteDocument(documentId, user);
 
 		return ResponseEntity.accepted().build();
 	}
