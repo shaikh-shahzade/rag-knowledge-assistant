@@ -31,8 +31,8 @@ public class ChatController {
     }
     
     @GetMapping("/chat")
-    public ChatResponse getMethodName(@RequestParam String query) {
-        return chatService.chat(query);
+    public ChatResponse getMethodName(@RequestParam("query") String query , @RequestParam("conversationId") String conversationId) {
+        return chatService.chat(query , conversationId);
     }
     
 

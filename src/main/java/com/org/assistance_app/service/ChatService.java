@@ -11,7 +11,7 @@ public interface ChatService {
 
     public ChatResponse chat(ChatRequest requestDto);
 
-    public ChatResponse chat(String query);
+    public ChatResponse chat(String query, String conversationId);
 
     public Flux<String> streamChat(ChatRequest requestDto);
 

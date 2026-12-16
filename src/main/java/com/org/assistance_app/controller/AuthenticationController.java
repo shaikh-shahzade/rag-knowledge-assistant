@@ -31,8 +31,6 @@ public class AuthenticationController {
 
     private final AuthenticationManager authenticationManager;
 
-    private final UserRepository userRepository;
-
     private final JwtService jwtService;
 
 @PostMapping("/login")

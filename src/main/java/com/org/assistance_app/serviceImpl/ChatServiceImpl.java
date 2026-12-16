@@ -43,13 +43,13 @@ public class ChatServiceImpl implements ChatService {
     }
 
     @Override
-    public ChatResponse chat(String query) {
-        return processQuestion(query);
+    public ChatResponse chat(String query, String conversationId) {
+        return processQuestion(query, conversationId);
     }
 
     @Override
     public ChatResponse chat(ChatRequest requestDto) {
-        return processQuestion(requestDto.question());
+        return processQuestion(requestDto.question(), requestDto.conversationId());
     }
 
     @Override
@@ -113,7 +113,7 @@ public class ChatServiceImpl implements ChatService {
 
     }
 
-    private ChatResponse processQuestion(String question) {
+    private ChatResponse processQuestion(String question, String conversationId) {
 
         // 1. Retrieve relevant chunks
         List<Document> documents = retrieveDocuments(
@@ -123,7 +123,8 @@ public class ChatServiceImpl implements ChatService {
             return new ChatResponse(
                     question,
                     "No relevant information found in the uploaded documents.",
-                    List.of());
+                    List.of(),
+                    conversationId);
         }
 
         // 2. Build context and source references
@@ -134,7 +135,7 @@ public class ChatServiceImpl implements ChatService {
         String answer = generateAnswer(question, context);
 
         // 4. Return answer with sources
-        return new ChatResponse(question, answer, sources);
+        return new ChatResponse(question, answer, sources, conversationId);
     }
 
     // Retrieve Document Vector
