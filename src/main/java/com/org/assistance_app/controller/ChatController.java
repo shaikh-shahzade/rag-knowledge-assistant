@@ -1,6 +1,7 @@
 package com.org.assistance_app.controller;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -12,6 +13,8 @@ import com.org.assistance_app.dto.ChatRequest;
 import com.org.assistance_app.dto.ChatResponse;
 import com.org.assistance_app.dto.SearchRequestDto;
 import com.org.assistance_app.dto.SearchResultDto;
+import com.org.assistance_app.entity.ChatMessage;
+import com.org.assistance_app.entity.User;
 import com.org.assistance_app.service.ChatService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -70,4 +73,18 @@ public class ChatController {
                 results
         );
     }
+    
+    @GetMapping()
+    public ResponseEntity<ChatMessage> fetchChats( Authentication authentication
+    ) {
+        User user = (User)authentication.getPrincipal();
+       ChatMessage chatResponseDto = chatService.retrieveChats(user);
+
+        return ResponseEntity.ok(
+                chatResponseDto
+        );
+
+    }
+
+
 }

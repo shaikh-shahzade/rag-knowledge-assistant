@@ -21,7 +21,10 @@ import com.org.assistance_app.dto.SearchRequestDto;
 import com.org.assistance_app.dto.SearchResultDto;
 import com.org.assistance_app.dto.SearchResultItem;
 import com.org.assistance_app.dto.SourceReference;
+import com.org.assistance_app.entity.ChatMessage;
+import com.org.assistance_app.entity.User;
 import com.org.assistance_app.exception.DocumentException;
+import com.org.assistance_app.repository.ChatRepository;
 import com.org.assistance_app.service.ChatService;
 
 import reactor.core.publisher.Flux;
@@ -35,11 +38,14 @@ public class ChatServiceImpl implements ChatService {
     private final ChatClient chatClient;
     private final VectorStore vectorStore;
 
+    private final ChatRepository chatRepository;
+
     private final Logger log = LoggerFactory.getLogger(ChatServiceImpl.class);
 
-    ChatServiceImpl(ChatClient chatClient, VectorStore vectorStore) {
+    ChatServiceImpl(ChatClient chatClient, VectorStore vectorStore, ChatRepository chatRepository) {
         this.chatClient = chatClient;
         this.vectorStore = vectorStore;
+        this.chatRepository = chatRepository;
     }
 
     @Override
@@ -298,6 +304,13 @@ public class ChatServiceImpl implements ChatService {
         } catch (NumberFormatException ex) {
             return null;
         }
+    }
+
+    @Override
+    public ChatMessage retrieveChats(User user) {
+        
+        return this.chatRepository.findAllByUser(user);
+        
     }
 
 }
